@@ -1,3 +1,16 @@
+/* Register gradient colors so the browser can animate them between themes. */
+@property --grid-color {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: rgba(125, 160, 207, 0.1);
+}
+
+@property --ambient-glow {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: rgba(25, 99, 240, 0.48);
+}
+
 :root {
     --font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     --button-background: #1768e6;
@@ -7,6 +20,10 @@
     --card-radius: 20px;
     --cover-height: 160px;
     --profile-photo-size: 128px;
+    --theme-transition: 300ms ease;
+    transition:
+        --grid-color var(--theme-transition),
+        --ambient-glow var(--theme-transition);
 }
 
 :root,
@@ -21,6 +38,10 @@
     --photo-border: #f1f5f9;
     --skill-background: #263b60;
     --skill-text-color: #e5edfc;
+    --toggle-background: #1d2736;
+    --toggle-border: rgba(148, 163, 184, 0.3);
+    --toggle-icon-color: #b7c3d3;
+    --toggle-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     --card-shadow: 0 12px 36px rgba(0, 0, 0, 0.26);
     --grid-color: rgba(125, 160, 207, 0.1);
     --ambient-glow: rgba(25, 99, 240, 0.48);
@@ -37,6 +58,10 @@
     --photo-border: #ffffff;
     --skill-background: #dce9ff;
     --skill-text-color: #204478;
+    --toggle-background: #ffffff;
+    --toggle-border: rgba(129, 154, 187, 0.36);
+    --toggle-icon-color: #526175;
+    --toggle-shadow: 0 2px 6px rgba(40, 100, 170, 0.1);
     --card-shadow: 0 12px 30px rgba(40, 100, 170, 0.2);
     --grid-color: rgba(86, 122, 166, 0.12);
     --ambient-glow: rgba(44, 140, 238, 0.28);
@@ -64,6 +89,9 @@ body {
         var(--grid-size) var(--grid-size),
         100% 100%;
     background-repeat: repeat, repeat, no-repeat;
+    transition:
+        background-color var(--theme-transition),
+        color var(--theme-transition);
 }
 
 button {
@@ -90,6 +118,51 @@ img {
     color: var(--accent-color);
     font-family: monospace;
     font-size: 24px;
+    transition: color var(--theme-transition);
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--toggle-border);
+    border-radius: 999px;
+    background-color: var(--toggle-background);
+    box-shadow: var(--toggle-shadow);
+    cursor: pointer;
+    transition:
+        background-color var(--theme-transition),
+        border-color var(--theme-transition),
+        box-shadow var(--theme-transition);
+}
+
+.theme-option {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 26px;
+    border-radius: 999px;
+    color: var(--toggle-icon-color);
+    transition:
+        background-color var(--theme-transition),
+        color var(--theme-transition);
+}
+
+.theme-option svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+:root:not([data-theme="light"]) .theme-option-dark,
+:root[data-theme="light"] .theme-option-light {
+    background-color: var(--button-background);
+    color: var(--button-text-color);
 }
 
 .page-content {
@@ -107,6 +180,10 @@ img {
     border-radius: var(--card-radius);
     box-shadow: var(--card-shadow);
     overflow: hidden;
+    transition:
+        background-color var(--theme-transition),
+        border-color var(--theme-transition),
+        box-shadow var(--theme-transition);
 }
 
 .profile-media {
@@ -130,6 +207,7 @@ img {
     border: 4px solid var(--photo-border);
     border-radius: 50%;
     object-fit: cover;
+    transition: border-color var(--theme-transition);
 }
 
 .profile-info {
@@ -148,6 +226,7 @@ img {
     margin: 4px 0 0;
     color: var(--muted-text-color);
     font-size: 1rem;
+    transition: color var(--theme-transition);
 }
 
 .profile-bio {
@@ -172,6 +251,9 @@ img {
     border-radius: 999px;
     font-size: 0.875rem;
     font-weight: 600;
+    transition:
+        background-color var(--theme-transition),
+        color var(--theme-transition);
 }
 
 .profile-actions {
@@ -190,6 +272,7 @@ img {
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
+    transition: color var(--theme-transition);
 }
 
 .social-icon {
@@ -201,6 +284,7 @@ img {
 
 .github-icon {
     color: var(--text-color);
+    transition: color var(--theme-transition);
 }
 
 .download-contact {
@@ -215,8 +299,15 @@ img {
     cursor: pointer;
 }
 
+.theme-toggle:focus-visible,
 .social-link:focus-visible,
 .download-contact:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --theme-transition: 0s;
+    }
 }
