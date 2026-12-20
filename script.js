@@ -15,7 +15,7 @@ try {
 document.addEventListener("DOMContentLoaded", () => {
     const themeToggle = document.getElementById("theme-toggle");
     const downloadButton = document.getElementById("download-contact");
-    const redrawGrid = setupInteractiveGrid();
+    const redrawAnimations = setupInteractiveAnimations();
 
     function updateToggle() {
         themeToggle.setAttribute("aria-pressed", String(page.dataset.theme === "dark"));
@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const nextTheme = page.dataset.theme === "dark" ? "light" : "dark";
         page.dataset.theme = nextTheme;
         updateToggle();
-        redrawGrid();
+        redrawAnimations();
 
         try {
             localStorage.setItem(themeStorageKey, nextTheme);
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     downloadButton.addEventListener("click", downloadContact);
 });
 
-function setupInteractiveGrid() {
+function setupInteractiveAnimations() {
     const canvas = document.getElementById("interactive-grid");
     const context = canvas.getContext("2d");
 
@@ -48,19 +48,25 @@ function setupInteractiveGrid() {
     }
 
     const motion = window.matchMedia("(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const glow = document.getElementById("cursor-glow");
     const pointer = { x: 0, y: 0, active: false };
     let width = 0;
     let height = 0;
+    let cellSize = 24;
+    let restingGrid;
+    let gridDirty = true;
+    let gridColor = "";
     let strength = 0;
     let frameId = null;
+    let previousTime = null;
 
     function requestDraw() {
         if (motion.matches && frameId === null) {
-            frameId = requestAnimationFrame(drawGrid);
+            frameId = requestAnimationFrame(animate);
         }
     }
 
-    function resizeGrid() {
+    function resizeAnimations() {
         if (!motion.matches) {
             return;
         }
@@ -72,28 +78,63 @@ function setupInteractiveGrid() {
         canvas.width = Math.round(width * pixelRatio);
         canvas.height = Math.round(height * pixelRatio);
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        cellSize = parseFloat(getComputedStyle(page).getPropertyValue("--grid-size")) || 24;
+        restingGrid = new Path2D();
+
+        // Cache straight grid lines and reuse them between frames.
+        for (let x = 0; x < width; x += cellSize) {
+            restingGrid.moveTo(x + 0.5, 0);
+            restingGrid.lineTo(x + 0.5, height);
+        }
+
+        for (let y = 0; y < height; y += cellSize) {
+            restingGrid.moveTo(0, y + 0.5);
+            restingGrid.lineTo(width, y + 0.5);
+        }
+
+        gridDirty = true;
         requestDraw();
     }
 
     function drawGrid() {
-        frameId = null;
-        const targetStrength = pointer.active ? 1 : 0;
-        strength += (targetStrength - strength) * 0.22;
-
-        if (Math.abs(targetStrength - strength) < 0.01) {
-            strength = targetStrength;
-        }
-
-        const styles = getComputedStyle(page);
-        const cellSize = parseFloat(styles.getPropertyValue("--grid-size")) || 24;
         const radius = cellSize * 8;
         const maxMovement = cellSize * 1.5;
-
         context.clearRect(0, 0, width, height);
+        context.lineWidth = 1;
+        context.strokeStyle = gridColor;
+
+        if (strength === 0) {
+            context.stroke(restingGrid);
+            return;
+        }
+
+        // Only calculate individual squares near the pointer. The rest of the
+        // viewport uses the cached straight lines.
+        const padding = radius + cellSize;
+        const leftEdge = Math.max(0, Math.floor((pointer.x - padding) / cellSize) * cellSize);
+        const topEdge = Math.max(0, Math.floor((pointer.y - padding) / cellSize) * cellSize);
+        const rightEdge = Math.min(Math.ceil(width / cellSize) * cellSize,
+            Math.ceil((pointer.x + padding) / cellSize) * cellSize);
+        const bottomEdge = Math.min(Math.ceil(height / cellSize) * cellSize,
+            Math.ceil((pointer.y + padding) / cellSize) * cellSize);
+
+        if (leftEdge >= rightEdge || topEdge >= bottomEdge) {
+            context.stroke(restingGrid);
+            return;
+        }
+
+        context.save();
+        context.beginPath();
+        context.rect(0, 0, width, height);
+        context.rect(leftEdge, topEdge, rightEdge - leftEdge, bottomEdge - topEdge);
+        context.clip("evenodd");
+        context.stroke(restingGrid);
+        context.restore();
         context.beginPath();
 
-        for (let y = 0; y < height; y += cellSize) {
-            for (let x = 0; x < width; x += cellSize) {
+        for (let y = topEdge; y < bottomEdge; y += cellSize) {
+            for (let x = leftEdge; x < rightEdge; x += cellSize) {
                 const centerX = x + cellSize / 2;
                 const centerY = y + cellSize / 2;
                 const dx = centerX - pointer.x;
@@ -120,9 +161,35 @@ function setupInteractiveGrid() {
             }
         }
 
-        context.lineWidth = 1;
-        context.strokeStyle = styles.getPropertyValue("--grid-color").trim();
         context.stroke();
+    }
+
+    function animate(time) {
+        frameId = null;
+        const elapsed = previousTime === null ? 16.67 : Math.min(time - previousTime, 50);
+        previousTime = time;
+        const easing = 1 - Math.exp(-elapsed / 70);
+
+        const targetStrength = pointer.active ? 1 : 0;
+        const previousStrength = strength;
+        strength += (targetStrength - strength) * easing;
+
+        if (Math.abs(targetStrength - strength) < 0.01) {
+            strength = targetStrength;
+        }
+
+        const color = getComputedStyle(page).getPropertyValue("--grid-color").trim();
+        if (gridDirty || previousStrength !== strength || gridColor !== color) {
+            gridColor = color;
+            drawGrid();
+        }
+
+        if (gridDirty || previousStrength !== strength) {
+            glow.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0) translate(-50%, -50%)`;
+            glow.style.opacity = String(strength * 0.65);
+        }
+
+        gridDirty = false;
 
         const themeAnimating = page.getAnimations().some(animation =>
             animation.transitionProperty === "--grid-color" && animation.playState === "running"
@@ -130,6 +197,8 @@ function setupInteractiveGrid() {
 
         if (strength !== targetStrength || themeAnimating) {
             requestDraw();
+        } else {
+            previousTime = null;
         }
     }
 
@@ -142,10 +211,12 @@ function setupInteractiveGrid() {
         document.body.classList.toggle("interactive-grid-active", motion.matches);
 
         if (motion.matches) {
-            resizeGrid();
+            resizeAnimations();
         } else {
             pointer.active = false;
             strength = 0;
+            previousTime = null;
+            glow.style.opacity = "0";
 
             if (frameId !== null) {
                 cancelAnimationFrame(frameId);
@@ -159,13 +230,14 @@ function setupInteractiveGrid() {
             pointer.x = event.clientX;
             pointer.y = event.clientY;
             pointer.active = true;
+            gridDirty = true;
             requestDraw();
         }
     }, { passive: true });
 
     page.addEventListener("pointerleave", resetPointer);
     window.addEventListener("blur", resetPointer);
-    window.addEventListener("resize", resizeGrid);
+    window.addEventListener("resize", resizeAnimations);
     motion.addEventListener("change", updateGridAvailability);
 
     updateGridAvailability();
