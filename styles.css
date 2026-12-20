@@ -76,6 +76,7 @@
 body {
     --ambient-background: radial-gradient(ellipse 430px 390px at 50% 54%, var(--ambient-glow), transparent);
     min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     display: flex;
     flex-direction: column;
@@ -353,6 +354,94 @@ img {
 .download-contact:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    :root {
+        --card-width: 460px;
+        --card-radius: 18px;
+        --cover-height: auto;
+        --profile-photo-size: 120px;
+    }
+
+    .page-header {
+        padding: 16px 20px;
+    }
+
+    .page-content {
+        padding: 20px;
+    }
+
+    .theme-option {
+        width: 40px;
+        height: 36px;
+    }
+
+    .social-link,
+    .download-contact {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 520px) {
+    :root {
+        --grid-size: 20px;
+        --card-width: 400px;
+        --card-radius: 16px;
+        --profile-photo-size: 104px;
+    }
+
+    .page-header {
+        padding: 14px 16px;
+    }
+
+    .page-content {
+        padding: 16px;
+    }
+
+    .profile-info {
+        padding: 10px 16px 0;
+    }
+
+    .profile-name {
+        font-size: 1.5rem;
+    }
+
+    .profile-role,
+    .profile-bio {
+        font-size: 0.9375rem;
+    }
+
+    .profile-bio {
+        margin-top: 12px;
+    }
+
+    .skills {
+        gap: 8px;
+        margin-top: 14px;
+    }
+
+    .skills li {
+        padding: 5px 12px;
+        font-size: 0.8125rem;
+    }
+
+    .profile-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+        padding: 16px;
+    }
+
+    .social-link {
+        justify-content: center;
+    }
+
+    .download-contact {
+        grid-column: 1 / -1;
+        width: 100%;
+        padding: 10px 14px;
+    }
 }
 
 @media (hover: hover) and (pointer: fine) {
