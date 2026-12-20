@@ -37,6 +37,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     downloadButton.addEventListener("click", downloadContact);
+
+    for (const control of document.querySelectorAll(".theme-toggle, .social-link, .download-contact")) {
+        control.addEventListener("pointerdown", event => {
+            if (event.pointerType === "touch" || event.pointerType === "pen") {
+                control.classList.add("touch-pressed");
+            }
+        }, { passive: true });
+
+        for (const eventName of ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"]) {
+            control.addEventListener(eventName, () => control.classList.remove("touch-pressed"));
+        }
+    }
 });
 
 function setupInteractiveAnimations() {
@@ -203,8 +215,10 @@ function setupInteractiveAnimations() {
     }
 
     function resetPointer() {
-        pointer.active = false;
-        requestDraw();
+        if (pointer.active) {
+            pointer.active = false;
+            requestDraw();
+        }
     }
 
     function updateGridAvailability() {
@@ -235,6 +249,14 @@ function setupInteractiveAnimations() {
         }
     }, { passive: true });
 
+    // A touch or pen interaction on a hybrid device clears the mouse effect.
+    window.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "mouse") {
+            resetPointer();
+        }
+    }, { passive: true });
+
+    window.addEventListener("pointercancel", resetPointer);
     page.addEventListener("pointerleave", resetPointer);
     window.addEventListener("blur", resetPointer);
     window.addEventListener("resize", resizeAnimations);

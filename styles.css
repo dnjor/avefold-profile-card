@@ -142,6 +142,7 @@ body {
 
 button {
     font: inherit;
+    touch-action: manipulation;
 }
 
 a {
@@ -318,6 +319,7 @@ img {
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
+    touch-action: manipulation;
     transition: color var(--theme-transition);
 }
 
@@ -371,7 +373,9 @@ img {
     .page-content {
         padding: 20px;
     }
+}
 
+@media (max-width: 768px), (any-pointer: coarse) {
     .theme-option {
         width: 40px;
         height: 36px;
@@ -468,6 +472,21 @@ img {
     .download-contact:active {
         transform: scale(0.98);
     }
+}
+
+.theme-toggle.touch-pressed {
+    border-color: var(--accent-color);
+    transition-duration: 0s;
+}
+
+.download-contact.touch-pressed {
+    background-color: var(--button-hover-background);
+    transition-duration: 0s;
+}
+
+.social-link.touch-pressed {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
