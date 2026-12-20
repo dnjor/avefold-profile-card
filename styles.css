@@ -1,5 +1,17 @@
 :root {
     --font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --button-background: #1768e6;
+    --button-text-color: #ffffff;
+    --grid-size: 24px;
+    --card-width: 480px;
+    --card-radius: 20px;
+    --cover-height: 160px;
+    --profile-photo-size: 128px;
+}
+
+:root,
+:root[data-theme="dark"] {
+    color-scheme: dark;
     --page-background: #151d2b;
     --card-background: #111a27;
     --text-color: #f1f5f9;
@@ -9,15 +21,25 @@
     --photo-border: #f1f5f9;
     --skill-background: #263b60;
     --skill-text-color: #e5edfc;
-    --button-background: #1768e6;
-    --button-text-color: #ffffff;
     --card-shadow: 0 12px 36px rgba(0, 0, 0, 0.26);
     --grid-color: rgba(125, 160, 207, 0.1);
-    --grid-size: 24px;
-    --card-width: 480px;
-    --card-radius: 20px;
-    --cover-height: 160px;
-    --profile-photo-size: 128px;
+    --ambient-glow: rgba(25, 99, 240, 0.48);
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    --page-background: #f3f7fc;
+    --card-background: #ffffff;
+    --text-color: #172337;
+    --muted-text-color: #526175;
+    --accent-color: #1769d8;
+    --card-border: rgba(129, 154, 187, 0.28);
+    --photo-border: #ffffff;
+    --skill-background: #dce9ff;
+    --skill-text-color: #204478;
+    --card-shadow: 0 12px 30px rgba(40, 100, 170, 0.2);
+    --grid-color: rgba(86, 122, 166, 0.12);
+    --ambient-glow: rgba(44, 140, 238, 0.28);
 }
 
 *, *::before, *::after {
@@ -35,8 +57,13 @@ body {
     background-color: var(--page-background);
     background-image:
         linear-gradient(var(--grid-color) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-    background-size: var(--grid-size) var(--grid-size);
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
+        radial-gradient(ellipse 430px 390px at 50% 54%, var(--ambient-glow), transparent);
+    background-size:
+        var(--grid-size) var(--grid-size),
+        var(--grid-size) var(--grid-size),
+        100% 100%;
+    background-repeat: repeat, repeat, no-repeat;
 }
 
 button {
