@@ -14,7 +14,6 @@
 :root {
     --font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     --button-background: #1768e6;
-    --button-hover-background: #125bc7;
     --button-text-color: #ffffff;
     --grid-size: 24px;
     --card-width: 480px;
@@ -22,7 +21,6 @@
     --cover-height: 160px;
     --profile-photo-size: 128px;
     --theme-transition: 300ms ease;
-    --hover-transition: 160ms ease;
     transition:
         --grid-color var(--theme-transition),
         --ambient-glow var(--theme-transition);
@@ -260,6 +258,7 @@ img {
 .profile-info {
     padding: 12px 24px 0;
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .profile-name {
@@ -279,6 +278,7 @@ img {
 .profile-bio {
     margin: 14px 0 0;
     font-size: 1rem;
+    text-wrap: balance;
 }
 
 .skills {
@@ -335,25 +335,8 @@ img {
     transition: color var(--theme-transition);
 }
 
-.download-contact {
-    padding: 10px 20px;
-    border: 0;
-    border-radius: 8px;
-    background-color: var(--button-background);
-    color: var(--button-text-color);
-    font-size: 0.875rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-        background-color var(--hover-transition),
-        box-shadow var(--hover-transition),
-        transform var(--hover-transition);
-}
-
 .theme-toggle:focus-visible,
-.social-link:focus-visible,
-.download-contact:focus-visible {
+.social-link:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 3px;
 }
@@ -381,8 +364,7 @@ img {
         height: 36px;
     }
 
-    .social-link,
-    .download-contact {
+    .social-link {
         min-height: 44px;
     }
 }
@@ -432,7 +414,7 @@ img {
 
     .profile-actions {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
         gap: 8px 12px;
         padding: 16px;
     }
@@ -441,11 +423,6 @@ img {
         justify-content: center;
     }
 
-    .download-contact {
-        grid-column: 1 / -1;
-        width: 100%;
-        padding: 10px 14px;
-    }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -458,29 +435,10 @@ img {
         text-underline-offset: 3px;
     }
 
-    .download-contact:hover {
-        background-color: var(--button-hover-background);
-        box-shadow: 0 5px 16px rgba(23, 104, 230, 0.3);
-    }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .download-contact:hover {
-        transform: translateY(-2px);
-    }
-
-    .download-contact:active {
-        transform: scale(0.98);
-    }
 }
 
 .theme-toggle.touch-pressed {
     border-color: var(--accent-color);
-    transition-duration: 0s;
-}
-
-.download-contact.touch-pressed {
-    background-color: var(--button-hover-background);
     transition-duration: 0s;
 }
 
@@ -492,6 +450,5 @@ img {
 @media (prefers-reduced-motion: reduce) {
     :root {
         --theme-transition: 0s;
-        --hover-transition: 0s;
     }
 }

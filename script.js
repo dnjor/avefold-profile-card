@@ -14,8 +14,7 @@ try {
 
 document.addEventListener("DOMContentLoaded", () => {
     const themeToggle = document.getElementById("theme-toggle");
-    const downloadButton = document.getElementById("download-contact");
-    const redrawAnimations = setupInteractiveAnimations();
+    let redrawAnimations = () => {};
 
     function updateToggle() {
         themeToggle.setAttribute("aria-pressed", String(page.dataset.theme === "dark"));
@@ -36,9 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    downloadButton.addEventListener("click", downloadContact);
-
-    for (const control of document.querySelectorAll(".theme-toggle, .social-link, .download-contact")) {
+    for (const control of document.querySelectorAll(".theme-toggle, .social-link")) {
         control.addEventListener("pointerdown", event => {
             if (event.pointerType === "touch" || event.pointerType === "pen") {
                 control.classList.add("touch-pressed");
@@ -49,12 +46,21 @@ document.addEventListener("DOMContentLoaded", () => {
             control.addEventListener(eventName, () => control.classList.remove("touch-pressed"));
         }
     }
+
+    // The canvas dimensions depend on the stylesheet's viewport layout.
+    window.addEventListener("load", () => {
+        redrawAnimations = setupInteractiveAnimations();
+    }, { once: true });
 });
 
 function setupInteractiveAnimations() {
     const canvas = document.getElementById("interactive-grid");
-    const context = canvas.getContext("2d");
 
+    if (typeof window.Path2D !== "function" || typeof window.matchMedia !== "function") {
+        return () => {};
+    }
+
+    const context = canvas.getContext("2d");
     if (!context) {
         return () => {};
     }
@@ -203,7 +209,7 @@ function setupInteractiveAnimations() {
 
         gridDirty = false;
 
-        const themeAnimating = page.getAnimations().some(animation =>
+        const themeAnimating = typeof page.getAnimations === "function" && page.getAnimations().some(animation =>
             animation.transitionProperty === "--grid-color" && animation.playState === "running"
         );
 
@@ -260,54 +266,19 @@ function setupInteractiveAnimations() {
     page.addEventListener("pointerleave", resetPointer);
     window.addEventListener("blur", resetPointer);
     window.addEventListener("resize", resizeAnimations);
-    motion.addEventListener("change", updateGridAvailability);
+
+    page.addEventListener("transitionend", event => {
+        if (event.target === page && event.propertyName === "--grid-color") {
+            requestDraw();
+        }
+    });
+
+    if (typeof motion.addEventListener === "function") {
+        motion.addEventListener("change", updateGridAvailability);
+    } else {
+        motion.addListener(updateGridAvailability);
+    }
 
     updateGridAvailability();
     return requestDraw;
-}
-
-function escapeVCardText(value) {
-    return value
-        .replace(/\\/g, "\\\\")
-        .replace(/\r\n|\r|\n/g, "\\n")
-        .replace(/;/g, "\\;")
-        .replace(/,/g, "\\,");
-}
-
-function downloadContact() {
-    const fullName = document.getElementById("profile-name").textContent.trim();
-    const role = document.querySelector(".profile-role").textContent.trim();
-    const bio = document.querySelector(".profile-bio").textContent.trim();
-    const socialUrls = Array.from(document.querySelectorAll(".social-link"), link => link.href);
-
-    const nameParts = fullName.split(/\s+/);
-    const familyName = nameParts.length > 1 ? nameParts.pop() : "";
-    const givenName = nameParts.join(" ");
-
-    const vCard = [
-        "BEGIN:VCARD",
-        "VERSION:3.0",
-        `N:${escapeVCardText(familyName)};${escapeVCardText(givenName)};;;`,
-        `FN:${escapeVCardText(fullName)}`,
-        `TITLE:${escapeVCardText(role)}`,
-        `NOTE:${escapeVCardText(bio)}`,
-        ...socialUrls.map(url => `URL:${url}`),
-        "END:VCARD",
-        ""
-    ].join("\r\n");
-
-    const fileName = fullName.toLowerCase()
-        .replace(/[^\p{L}\p{N}]+/gu, "-")
-        .replace(/^-+|-+$/g, "");
-    const contactFile = new Blob([vCard], { type: "text/vcard;charset=utf-8" });
-    const downloadUrl = URL.createObjectURL(contactFile);
-    const link = document.createElement("a");
-
-    link.href = downloadUrl;
-    link.download = `${fileName || "contact"}.vcf`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
 }
